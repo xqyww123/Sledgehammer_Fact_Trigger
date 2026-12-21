@@ -15,7 +15,7 @@ setup \<open>
     (fn {new_consts, ...} =>
       if member (op =) new_consts \<^const_name>\<open>Q\<close> then
         [{name = K "PQ[OF P7]", thm = Lazy.value @{thm PQ[OF P7]}, prop = \<^prop>\<open>Q 7\<close>,
-          stature = (ATP_Problem_Generate.Global, ATP_Problem_Generate.General)}]
+          stature = (ATP_Problem_Generate.Global, ATP_Problem_Generate.General), apart = NONE}]
       else []))
 \<close>
 
