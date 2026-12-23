@@ -1,5 +1,5 @@
 diff --git a/src/HOL/Tools/try0_util.ML b/src/HOL/Tools/try0_util.ML
-index e9800e6..0a95d22 100644
+index 3358ff3..17e1f9b 100644
 --- a/src/HOL/Tools/try0_util.ML
 +++ b/src/HOL/Tools/try0_util.ML
 @@ -9,6 +9,8 @@ General-purpose functions used by Try0.
@@ -11,7 +11,7 @@ index e9800e6..0a95d22 100644
  
    type facts_config =
      {allows_directs : bool,
-@@ -28,12 +30,25 @@ end
+@@ -28,12 +30,26 @@ end
  
  structure Try0_Util : TRY0_UTIL = struct
  
@@ -37,13 +37,23 @@ index e9800e6..0a95d22 100644
 +
 +val string_of_xref = string_of_xref' \<^context>
 +
-+(*the indexes that a selection denotes in a fact of n theorems, in the order of the selection*)
++(*the indexes that a valid selection denotes in a fact of n theorems, in the order of the
++  selection*)
 +fun indexes_of_selection n =
 +  maps (fn Facts.FromTo (i, j) => i upto j | Facts.From i => i upto n | Facts.Single i => [i])
  
  type facts_config =
    {allows_directs : bool,
-@@ -119,7 +134,7 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
+@@ -49,7 +65,7 @@ val no_attrs : facts_config =
+    elims_prefix = NONE,
+    dests_prefix = NONE}
+ val full_attrs : facts_config =
+-  {allows_directs = true,
++  {allows_directs = false,
+    simps_prefix = SOME "simp: ",
+    intros_prefix = SOME "intro: ",
+    elims_prefix = SOME "elim: ",
+@@ -122,7 +138,7 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
        else
          (case #allows_directs facts_config of
            false => (#directs facts, "")
@@ -52,7 +62,7 @@ index e9800e6..0a95d22 100644
  
      val (unused_simps, simps_attrs) =
        if null (#simps facts) then
-@@ -127,7 +142,8 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
+@@ -130,7 +146,8 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
        else
          (case #simps_prefix facts_config of
            NONE => (#simps facts, "")
@@ -62,7 +72,7 @@ index e9800e6..0a95d22 100644
  
      val (unused_intros, intros_attrs) =
        if null (#intros facts) then
-@@ -135,7 +151,8 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
+@@ -138,7 +155,8 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
        else
          (case #intros_prefix facts_config of
            NONE => (#intros facts, "")
@@ -72,7 +82,7 @@ index e9800e6..0a95d22 100644
  
      val (unused_elims, elims_attrs) =
        if null (#elims facts) then
-@@ -143,7 +160,8 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
+@@ -146,7 +164,8 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
        else
          (case #elims_prefix facts_config of
            NONE => (#elims facts, "")
@@ -82,7 +92,7 @@ index e9800e6..0a95d22 100644
  
      val (unused_dests, dests_attrs) =
        if null (#dests facts) then
-@@ -151,7 +169,8 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
+@@ -154,7 +173,8 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
        else
          (case #dests_prefix facts_config of
            NONE => (#dests facts, "")
@@ -92,7 +102,7 @@ index e9800e6..0a95d22 100644
  
      val (unused_usings, using_attrs) =
        if null (#usings facts) then
-@@ -179,7 +198,7 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
+@@ -182,7 +202,7 @@ fun apply_raw_named_method (name : string) all_goals (facts_config: facts_config
      val num_after = num_goals st'
      val command =
        let
