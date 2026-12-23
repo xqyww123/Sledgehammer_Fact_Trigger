@@ -1,6 +1,6 @@
 # Sledgehammer fact trigger 计划
 
-状态：已实现并发布，当前版本 `isabelle-sledgehammer-fact-trigger 2026.0.3`（现状见 13.8）。
+状态：已实现并发布到第 4 个发布 `Isabelle2026/sledgehammer_fact_trigger/4`；conda 频道上最新是 `2026.0.3`（现状见 13.9）。
 第 3 个发布的修改有自己的方案文档 `RELEASE_3_REPAIR_PLAN.md`（同目录），以它为准。
 设计稿 rev 3，2026-11-11（UTC）定稿；实现期间作者改定的地方已并入各节（5 节第 3 处修法等）。rev 1 和 rev 2 各经过一轮对抗评审
 （结论都是「修改后接受」），本稿已并入两轮的结论和作者的决定。第二轮没有发现设计缺陷，只补了
@@ -603,7 +603,10 @@ MLML 仓库的 `ai-artifacts/sh_trigger_error_probe/` 下的 `g_ml`、`g_try`、
   feature repository `contrib/sledgehammer_fact_trigger`，GitHub 上是公开仓库
   `xqyww123/Sledgehammer_Fact_Trigger`，BSD-3-Clause；conda 包名
   `isabelle-sledgehammer-fact-trigger`。
-- base 是 `Isabelle2026/fast_abbrev_printing`；base 标签 `Isabelle2026/fast_abbrev_printing/1`。
+- base 以 feature repository 的 `.gitmodules` 为准，现在是 `Isabelle2026/fast_abbrev_printing` 与
+  `Isabelle2026/try0_interrupt_fix`。第二个 base 自 1da7377（2026-12-23）起：Sledgehammer 的 tactic prover
+  经由 `Try0_Util.run_tac`，那个 feature 修正它吞掉中断的缺陷。每次发布的 base 标签与 base commit 记在
+  `patches/Isabelle2026/provenance.txt`。
 - 它通过把 light_locale 在 Isabelle2026 上的 base 改成它（SKILL isabelle-patch-feature 3.7）
   进入 `daily`，之后跟随这条链上各 feature 的升级。链变为 fast_abbrev_printing →
   sledgehammer_fact_trigger → light_locale → …。改 base 由 light_locale 的会话来做。
@@ -798,7 +801,17 @@ MLML 仓库的 `ai-artifacts/sh_name_probe/`（未提交）：
 
 7 节的静态分析和两轮评审的明细都只在设计会话的记录里，结论已写进本文件。
 
-### 13.8 第 3 个发布之后的状态（2026-11-11，本地时间；以本小节为准）
+### 13.9 第 4 个发布之后的状态（2026-12-23，本地时间；以本小节为准）
+
+- 发布标签 `Isabelle2026/sledgehammer_fact_trigger/4`：private tree 10a0791，feature repository ad2ad93。
+- base 标签 `Isabelle2026/fast_abbrev_printing/3` 与 `Isabelle2026/try0_interrupt_fix/1`；base commit a7a61d9（两个 base 的合并）。
+- 第 4 个发布带出 13.8 之后的提交：0f47be1、41d697b、7a28f60（`RELEASE_4_WORK_PLAN.md` 的工作），cb819e9（候选另放，
+  `trigger_input` 的 `facts` 与 `new_accepted`，MLML 计划的第 2 部分）；以及新 base `try0_interrupt_fix`（ea3cac2：
+  `Try0_Util.run_tac` 恢复调用者的中断状态）。
+- conda 频道上（2026-12-23 查）最新仍是 `2026.0.3`；第 4 个发布尚未上频道。
+- 之后对本 feature 的工作在 MLML 的 `ai-artifacts/CONCEPT_E_DYNAMIC_IMPORT_PLAN.md` 里计划。
+
+### 13.8 第 3 个发布之后的状态（2026-11-11，本地时间；已被 13.9 取代）
 
 **当前版本**：`isabelle-sledgehammer-fact-trigger 2026.0.3`（build `Isabelle2026_0`）在 conda 频道上；
 `2026.0.1`、`2026.0.2` 留在频道上不删。发布标签 `Isabelle2026/sledgehammer_fact_trigger/3`：private

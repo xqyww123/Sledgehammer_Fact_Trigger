@@ -1,5 +1,7 @@
 # 第 4 个发布：工作计划（压缩之后从这里接着做）
 
+**已发布**：`Isabelle2026/sledgehammer_fact_trigger/4`（2026-12-23，private tree 10a0791），现状见主计划 13.9。下文是当时的记录。
+
 2026-11-11 晚（本地时间）写下，会话压缩之前。**范围已由作者定下；修法都还没有实现、没有实测、
 没有评审，private tree 没有为第 4 版动过。**
 
@@ -9,7 +11,7 @@
 - `RELEASE_4_PLAN.md`：整理稿，含经过、作者的原话、扫描结果的详表。本文件是它的收束，冲突时
   以本文件为准。
 - `RELEASE_3_REPAIR_PLAN.md`：第 3 版修了什么、怎么测的、三轮评审。
-- `SLEDGEHAMMER_FACT_TRIGGER_PLAN.md`：主计划；现状在 13.8，各入口报错是否可见在第 7 节。
+- `SLEDGEHAMMER_FACT_TRIGGER_PLAN.md`：主计划；现状在 13.9，各入口报错是否可见在第 7 节。
 - 扫描 agent 的报告全文：MLML 仓库的 `ai-artifacts/sh_release4_sweep_report.md`（不提交）。
 
 源码路径相对于 Isabelle2026 的 `src/`。private tree：
