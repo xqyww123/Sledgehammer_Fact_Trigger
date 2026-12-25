@@ -1,5 +1,5 @@
 diff --git a/src/HOL/Tools/Sledgehammer/sledgehammer_prover_tactic.ML b/src/HOL/Tools/Sledgehammer/sledgehammer_prover_tactic.ML
-index 1201e19..b8e65d1 100644
+index 1201e19..9729a41 100644
 --- a/src/HOL/Tools/Sledgehammer/sledgehammer_prover_tactic.ML
 +++ b/src/HOL/Tools/Sledgehammer/sledgehammer_prover_tactic.ML
 @@ -42,20 +42,21 @@ fun good_slices_of_tactic_prover "metis" = slices_of_max_facts [0, 64, 32, 8, 16
@@ -38,7 +38,7 @@ index 1201e19..b8e65d1 100644
  
  fun run_tactic_prover mode name ({slices, timeout, ...} : params)
      ({state, subgoal, subgoal_count, factss, found_something, ...} : prover_problem) slice =
-@@ -65,43 +66,34 @@ fun run_tactic_prover mode name ({slices, timeout, ...} : params)
+@@ -65,43 +66,30 @@ fun run_tactic_prover mode name ({slices, timeout, ...} : params)
      val non_chained = filter_out is_fact_chained facts
      val ctxt = Proof.context_of state
  
@@ -47,7 +47,7 @@ index 1201e19..b8e65d1 100644
        let
          val run_timeout = slice_timeout slice_size slices timeout
          val (locals, globals) = List.partition (fn ((_, (sc, _)), _) => sc <> Global) non_chained
-         fun is_cartouche str = String.isPrefix "\<open>" str andalso String.isSuffix "\<close>" str
+-        fun is_cartouche str = String.isPrefix "\<open>" str andalso String.isSuffix "\<close>" str
 -        fun xref_of_fact (((name, _), thm) : Sledgehammer_Fact.fact) =
 -          let
 -            val xref =
@@ -67,11 +67,8 @@ index 1201e19..b8e65d1 100644
 -          in
 -            (xref, [])
 -          end
-+        fun xref_of_fact (((name, _), thm) : Sledgehammer_Fact.fact) : Try0.xref =
-+          if is_cartouche name then
-+            (Facts.Fact (Pretty.pure_string_of (Thm.pretty_thm ctxt thm)), [])
-+          else
-+            Sledgehammer_Util.xref_of_name ctxt name
++        fun xref_of_fact (((name, _), _) : Sledgehammer_Fact.fact) : Try0.xref =
++          Sledgehammer_Util.xref_of_name ctxt name
          val usings_xrefs = map xref_of_fact (sort_by (fst o fst) locals)
          val direct_xrefs = map xref_of_fact (sort_by (fst o fst) globals)
          val facts : Try0.facts = {usings = usings_xrefs, directs = direct_xrefs, simps = [],
@@ -95,7 +92,7 @@ index 1201e19..b8e65d1 100644
        handle ERROR _ => (SOME GaveUp, "")
             | Timeout.TIMEOUT _ => (SOME TimedOut, "")
      val run_time = Timer.checkRealTimer timer
-@@ -111,21 +103,26 @@ fun run_tactic_prover mode name ({slices, timeout, ...} : params)
+@@ -111,21 +99,26 @@ fun run_tactic_prover mode name ({slices, timeout, ...} : params)
          NONE => (found_something name; map fst non_chained)
        | SOME _ => [])
  

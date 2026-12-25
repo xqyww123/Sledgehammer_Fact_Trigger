@@ -1,6 +1,6 @@
 feature: Isabelle2026/sledgehammer_fact_trigger
-release_tag: Isabelle2026/sledgehammer_fact_trigger/5
-commit: 15723cdd0475d2b377ba89551635b938343c4378
+release_tag: Isabelle2026/sledgehammer_fact_trigger/6
+commit: dde6d90bd9890c6a1e516985deb9e505ff3dd464
 base_tag: Isabelle2026/fast_abbrev_printing/3 Isabelle2026/try0_interrupt_fix/1
 base_commit: a7a61d983155988365e09c7fded678f248705884
 build_string_prefix: Isabelle2026
