@@ -446,7 +446,7 @@ val _ =
     check "Try0: nothing to do" (command "fastforce" full_attrs \<^prop>\<open>Q 99\<close> none = NONE)
   end
 
-(*a literal fact whose text is a plain string, as the tactic provers make it*)
+(*a literal fact whose text is a plain string*)
 val _ = check "the text of a literal fact"
   (Try0_Util.string_of_xref' \<^context> (Facts.Fact "P 7 \<Longrightarrow> Q 7", []) = "\<open>P 7 \<Longrightarrow> Q 7\<close>")
 
@@ -480,38 +480,52 @@ val _ =
 
 text \<open>A tactic prover with a local fact that has no name.\<close>
 
+ML \<open>
+(*whether metis as a tactic prover proves the goal from PQ and the local fact th, which has no
+  name, and the text that it shows*)
+fun metis_with_unnamed_fact ctxt th goal =
+  let
+    open Sledgehammer_Prover
+    val state = Proof.theorem NONE (K I) [[(goal, [])]] ctxt
+    val facts : Sledgehammer_Fact.fact list =
+      [((Sledgehammer_Fact.cartouche_thm ctxt th,
+          (ATP_Problem_Generate.Local, ATP_Problem_Generate.General)), th),
+       (("PQ", stature), @{thm PQ})]
+    val problem : prover_problem =
+      {comment = "", state = state, goal = #goal (Proof.goal state), subgoal = 1,
+       subgoal_count = 1, factss = [("mesh", facts)], has_already_found_something = K false,
+       found_something = K (), memoize_fun_call = (fn f => f)}
+    val params = Sledgehammer_Commands.default_params \<^theory> [("timeout", "30")]
+    val res =
+      Sledgehammer_Prover_Tactic.run_tactic_prover Normal "metis" params problem
+        ((1, false, false, 2, "mesh"), No_Slice)
+  in (is_none (#outcome res), clean (#message res NONE)) end
+\<close>
+
 notepad
 begin
   fix k :: nat
   assume "P (length ''a  b'' + k)"
   ML_val \<open>
-    local
-      open Sledgehammer_Prover
-      val ctxt = \<^context>
-      val th = @{thm this}
-      val goal = \<^prop>\<open>Q (length ''a  b'' + k)\<close>
-      val state = Proof.theorem NONE (K I) [[(goal, [])]] ctxt
-      val facts : Sledgehammer_Fact.fact list =
-        [((Sledgehammer_Fact.cartouche_thm ctxt th,
-            (ATP_Problem_Generate.Local, ATP_Problem_Generate.General)), th),
-         (("PQ", stature), @{thm PQ})]
-      val problem : prover_problem =
-        {comment = "", state = state, goal = #goal (Proof.goal state), subgoal = 1,
-         subgoal_count = 1, factss = [("mesh", facts)], has_already_found_something = K false,
-         found_something = K (), memoize_fun_call = (fn f => f)}
-      val params = Sledgehammer_Commands.default_params \<^theory> [("timeout", "30")]
-      val res =
-        Sledgehammer_Prover_Tactic.run_tactic_prover Normal "metis" params problem
-          ((1, false, false, 2, "mesh"), No_Slice)
-      val text = clean (#message res NONE)
-    in
-      val _ = check ("a tactic prover with an unnamed local fact: " ^ text)
-        (is_none (#outcome res) andalso
-         String.isSubstring "using \<open>P (length ''a  b'' + k)\<close> by (metis PQ)" text)
-    end
+    val (proved, text) =
+      metis_with_unnamed_fact \<^context> @{thm this} \<^prop>\<open>Q (length ''a  b'' + k)\<close>
+    val _ = check ("a tactic prover with an unnamed local fact: " ^ text)
+      (proved andalso
+       String.isSubstring "using \<open>P (length ''a  b'' + k)\<close> by (metis PQ)" text)
   \<close>
   have "Q (length ''a  b'' + k)"
     using \<open>P (length ''a  b'' + k)\<close> by (metis PQ)
+next
+  text \<open>The name of a fact with a schematic variable binds that variable.\<close>
+  fix k :: nat
+  assume "\<And>n. P (g n)"
+  ML_val \<open>
+    val (proved, text) = metis_with_unnamed_fact \<^context> @{thm this} \<^prop>\<open>Q (g k)\<close>
+    val _ = check ("an unnamed local fact with a schematic variable: " ^ text)
+      (proved andalso String.isSubstring "using \<open>\<And>n. P (g n)\<close> by (metis PQ)" text)
+  \<close>
+  have "Q (g k)"
+    using \<open>\<And>n. P (g n)\<close> by (metis PQ)
 end
 
 end

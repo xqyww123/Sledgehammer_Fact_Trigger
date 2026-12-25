@@ -383,7 +383,7 @@ tactic prover 失败有两个独立的原因，【已定】两处都按正规方
 1. **名字的解析**（`sledgehammer_prover_tactic.ML` 的 `run_tactic_prover` 里的
    `xref_of_fact`）。现状是手写的字符串处理，只认纯名字和 `name(3)`，属性一律为空。改为用
    `Parse.thm` 解析名字字符串，得到带属性的 `Try0.xref`。分词与 `thms_of_name` 相同，在
-   `sledgehammer_util.ML` 里加一个共用的函数。cartouche 那一支保持原样。
+   `sledgehammer_util.ML` 里加一个共用的函数。cartouche 那一支当时保持原样；第 5 处删掉了它。
    【实测】（`SH_Name_Probe2.thy`）这样解析后放进 using 类，metis、auto、simp 都成功。
 2. **Try0 打印嵌套属性时带了 PIDE 标记**（`HOL/Tools/try0_util.ML` 的
    `Try0_Util.string_of_xref`）。direct 类的事实被打印成文本后在 `apply_raw_named_method` 里
@@ -441,6 +441,31 @@ tactic prover 失败有两个独立的原因，【已定】两处都按正规方
 
    另见：`auto` 带 direct 类事实时报 `Bad arguments for method "auto"`。这是把事实直接写在
    `auto` 后面造成的，与属性无关，没有查它在发行版里是否本来如此，不属于本计划。
+
+5. **tactic prover 按名字引用没有名字的事实**（第 1 处的 `xref_of_fact`）。
+   【已定，2026-12-25】作者令修：「现在请你专心来在 sledgehammer_fact_trigger 里修第 5 节的问题」，
+   所指的建议是「用 fact 池自己给的名字去引用」。写法【自决】。
+   - 原因：cartouche 那一支不读名字，而是把定理印出来当字面事实（`Thm.pretty_thm`）。
+     带 schematic variable 的定理印成 `P (g ?n)`；Isar 读字面事实时不接受 schematic variable
+     （`Unbound schematic variable`），`run_tactic_prover` 把这个错变成 Gave up。
+     Try0 把事实放在一起求值，所以含这种事实的整个 slice 放弃。原版相同。
+   - 这种事实的名字由 `cartouche_thm` 给出：schematic variable 用 `⋀` 绑定之后的命题
+     （`‹⋀n. P (g n)›`），Isar 读得回。
+   - 修法：删掉那一支，所有名字都交给 `xref_of_name`；`Parse.thm` 把 cartouche 读成字面事实。
+     这样 tactic prover 与预演（`thms_of_name`）、与外部 prover 的证明文本用的是同一个名字。
+   - 随之改变：名字是 cartouche 的触发器候选，以及 `sledgehammer (‹…›)` 里给的字面事实，
+     tactic prover 也按名字的文字读，不再按印出来的定理读。
+   - 仍然成立的局限：名字读不回同一个命题时该次尝试放弃（`RELEASE_4_REPAIR_PLAN.md` 第 4 节第 2 条）。
+     【未核实，代码评审读源码指出】其中一种：`close_form` 给绑定变量取名时只避开项里的自由变量，
+     不避开常量；与常量同名时（`note comp_assoc[of _ f]`，`f` 是常量）名字读回来是另一个命题。
+   - 【实测，2026-12-25，cslh19，private tree 的副本】没修时新测试失败
+     （`Failed check: an unnamed local fact with a schematic variable: Gave up`），
+     整个 Sledgehammer 对「实例不起名字」的两个例子（`inj_onD[OF hf]`、`group.inverse_inverse[OF g]`）答 Gave up。
+     修后 HOL 与测试 session 通过；同样两个例子 `metis`、`simp`、`auto`、`fastforce` 都证出，
+     如 `using ‹⋀a. i (i a) = a› by simp`。探针与日志在 MLML 的 `ai-artifacts/sh_fact_trigger_B5_2026-12-25/`（不提交）。
+   - 上游的开发版（2026-12-25 查 mirror-isabelle 的 master）做法不同：字面事实仍取印出来的定理，
+     先验证它读得回同一条定理，读不回的事实丢掉而不让整个 slice 放弃。
+     带 schematic variable 的没有名字的事实在那里仍然到不了 tactic prover。
 
 ## 6. 实现
 

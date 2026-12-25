@@ -132,12 +132,12 @@ Sledgehammer, Try0 and Metis write fact references into proof text, and how Sled
 provers (`metis`, `simp`, `auto`, ...) use them. In this list, "before" means Isabelle2026 without
 this package.
 
-- The tactic provers accept fact names that carry attributes. Before, only a plain name or a name
-  with one selection such as `foo(2)` worked. `auto`, `fastforce` and `force` take global facts by
-  `using`, as in `using foo by auto`; before, these three gave up whenever they were given a
-  global fact. Sledgehammer can therefore report more proofs by these methods. It starts no further
-  prover attempt once it has found `max_proofs` proofs (4 by default), so it can report fewer
-  proofs by external provers than before.
+- The tactic provers accept fact names that carry attributes. Before, for a fact that has a name,
+  only a plain name or a name with one selection such as `foo(2)` worked. `auto`, `fastforce` and
+  `force` take global facts by `using`, as in `using foo by auto`; before, these three gave up
+  whenever they were given a global fact. Sledgehammer can therefore report more proofs by these
+  methods. It starts no further prover attempt once it has found `max_proofs` proofs (4 by
+  default), so it can report fewer proofs by external provers than before.
 - A tactic prover works on the subgoal that Sledgehammer was asked about; when that is not the
   first subgoal, its proof text selects it with `prefer n`. Before, it always worked on the first
   subgoal and could report a proof of the wrong subgoal. As before, `auto` goes on with the next
@@ -154,6 +154,10 @@ this package.
 - The name of a local fact without a name is its proposition; blanks inside a string of that
   proposition are kept, and so are those in the predicate of an instantiated induction rule
   (`nat.induct[where P = "..."]`).
+- A tactic prover refers to a local fact without a name by that name, in which the schematic
+  variables of the fact are bound: `‹⋀n. P (g n)›` for the fact `P (g ?n)`. Before, it wrote the
+  fact as it is printed, `‹P (g ?n)›`, which Isar does not read, and gave up whenever such a fact
+  was among the facts it was given.
 - When the name of a fact that a proof uses cannot be read back, the proof that an external prover
   found is still shown. Before, it was lost.
 - Metis writes `of` instantiations for an anonymous fact inside its brackets, and names a local
@@ -173,6 +177,9 @@ Known limits:
   blanks inside a string are still collapsed, and the type annotations that Sledgehammer puts on
   constants are still lost (`(1::int) + 2 = 3` is printed as `1 + 2 = 3`), so a statement may not be
   read back as the proposition that was proved.
+
+New since version 2026.0.5: a tactic prover with a local fact that has no name and has schematic
+variables.
 
 New in version 2026.0.5: MePo's `relevant` compiles again with Poly/ML 5.9.2 on Arm64, where it failed with
 `asGenReg` (polyml/polyml#277). Version 2026.0.4 was never published, so 2026.0.5 is the first package with the
