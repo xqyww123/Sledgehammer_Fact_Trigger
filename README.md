@@ -174,7 +174,11 @@ Known limits:
   constants are still lost (`(1::int) + 2 = 3` is printed as `1 + 2 = 3`), so a statement may not be
   read back as the proposition that was proved.
 
-New since version 2026.0.4: candidates that are kept apart (the field `apart` of the type
+New in version 2026.0.5: MePo's `relevant` compiles again with Poly/ML 5.9.2 on Arm64, where it failed with
+`asGenReg` (polyml/polyml#277). Version 2026.0.4 was never published, so 2026.0.5 is the first package with the
+changes of 2026.0.4 below.
+
+New in version 2026.0.4 as well: candidates that are kept apart (the field `apart` of the type
 `candidate`, an incompatible change: a trigger writes `apart = NONE` for what it did before), and the
 fields `new_accepted` and `facts` of `trigger_input` (also incompatible: a pattern of this type
 without `...` must name them, and so must code that builds such a record).

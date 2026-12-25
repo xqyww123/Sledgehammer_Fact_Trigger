@@ -1,6 +1,6 @@
 # Sledgehammer fact trigger 计划
 
-状态：已实现并发布到第 4 个发布 `Isabelle2026/sledgehammer_fact_trigger/4`；conda 频道上最新是 `2026.0.3`（现状见 13.9）。
+状态：已实现并发布到第 5 个发布 `Isabelle2026/sledgehammer_fact_trigger/5`；conda 频道上最新是 `2026.0.5`（现状见 13.10）。
 第 3 个发布的修改有自己的方案文档 `RELEASE_3_REPAIR_PLAN.md`（同目录），以它为准。
 设计稿 rev 3，2026-11-11（UTC）定稿；实现期间作者改定的地方已并入各节（5 节第 3 处修法等）。rev 1 和 rev 2 各经过一轮对抗评审
 （结论都是「修改后接受」），本稿已并入两轮的结论和作者的决定。第二轮没有发现设计缺陷，只补了
@@ -801,7 +801,17 @@ MLML 仓库的 `ai-artifacts/sh_name_probe/`（未提交）：
 
 7 节的静态分析和两轮评审的明细都只在设计会话的记录里，结论已写进本文件。
 
-### 13.9 第 4 个发布之后的状态（2026-12-23，本地时间；以本小节为准）
+### 13.10 第 5 个发布之后的状态（2026-12-25，本地时间；以本小节为准）
+
+- 发布标签 `Isabelle2026/sledgehammer_fact_trigger/5`：private tree 15723cd，feature repository fa0d38c；base 与 13.9 相同。
+- 第 5 个发布只多一处：MePo 的 `relevant` 在比较权重之前先绑好事实与权重的对（`val entry = (ax, weight)`）。
+  第 4 个发布多了两个参数后，Poly/ML 5.9.2 在 Arm64 上编译 HOL 失败（`asGenReg`，polyml/polyml#277，只在 Poly/ML master 上修好）。
+- 第 4 个发布从未上频道。conda 频道上 `2026.0.5` 于 2026-12-24 发布（release-features run 51517523149，build `Isabelle2026_0`，
+  钉 `isabelle ==2026 1`），与 dynamic_dispatcher、fast_abbrev_printing、try0_interrupt_fix、default_fact_qualifiers、global_form 同一批。
+- 之后合并了第 5 个发布的特性：default_fact_qualifiers（4fa8676，发布 `/3`）、global_form、generic_mksimps、extended_cong、
+  search_visibility，直到 concept；daily 带着整条链。
+
+### 13.9 第 4 个发布之后的状态（2026-12-23，本地时间；已被 13.10 取代）
 
 - 发布标签 `Isabelle2026/sledgehammer_fact_trigger/4`：private tree 10a0791，feature repository ad2ad93。
 - base 标签 `Isabelle2026/fast_abbrev_printing/3` 与 `Isabelle2026/try0_interrupt_fix/1`；base commit a7a61d9（两个 base 的合并）。
