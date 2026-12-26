@@ -1,6 +1,6 @@
 # Sledgehammer fact trigger 计划
 
-状态：已实现并发布到第 6 个发布 `Isabelle2026/sledgehammer_fact_trigger/6`；conda 频道上最新是 `2026.0.5`（现状见 13.11）。
+状态：已实现并发布到第 6 个发布 `Isabelle2026/sledgehammer_fact_trigger/6`；conda 频道上最新是 `2026.0.6`（现状见 13.11）。
 第 3 个发布的修改有自己的方案文档 `RELEASE_3_REPAIR_PLAN.md`（同目录），以它为准。
 设计稿 rev 3，2026-11-11（UTC）定稿；实现期间作者改定的地方已并入各节（5 节第 3 处修法等）。rev 1 和 rev 2 各经过一轮对抗评审
 （结论都是「修改后接受」），本稿已并入两轮的结论和作者的决定。第二轮没有发现设计缺陷，只补了
@@ -826,14 +826,20 @@ MLML 仓库的 `ai-artifacts/sh_name_probe/`（未提交）：
 
 7 节的静态分析和两轮评审的明细都只在设计会话的记录里，结论已写进本文件。
 
-### 13.11 第 6 个发布之后的状态（2026-12-25，本地时间；以本小节为准）
+### 13.11 第 6 个发布之后的状态（2026-12-26，本地时间；以本小节为准）
 
 - 发布标签 `Isabelle2026/sledgehammer_fact_trigger/6`：private tree dde6d90，feature repository 831c0e9；base 与 13.9 相同。
 - 第 6 个发布只多一处：tactic prover 按名字引用没有名字的事实（5 节第 5 处）。
 - 发布前的构建在 cslh19 上做：private tree 的副本（3808 个受跟踪的文件逐个与 dde6d90 相同），
   跑 `tools/release_build.sh`，HOL 与测试 session 通过。
-- 尚未上 conda 频道，频道上最新仍是 `2026.0.5`。
-- 建在它上面的 default_fact_qualifiers 及其上的链尚未合并第 6 个发布，daily 里还没有这处修改。
+- conda 频道上 `2026.0.6` 于 2026-12-25（UTC）发布（release-features run 51810403868，build `Isabelle2026_0`，
+  钉 `isabelle ==2026 1`）。
+- 建在它上面的链已合并第 6 个发布，各树都只多这一处修改：
+  default_fact_qualifiers（97e8ba5，发布 `/4`，频道上 `2026.0.4`）、global_form（fc0338a，发布 `/5`，频道上 `2026.0.5`；
+  两者 release-features run 51894138804）、generic_mksimps（e133052）、extended_cong（d96a5e2）、
+  search_visibility（298a3db）、concept 与 dev_patches（456c1cc）。
+- daily 于 2026-12-26 04:37 UTC 移到 456c1cc，带着这处修改。
+  【实测】共享树上，5 节第 5 处的两个「实例不起名字」的例子，`metis`、`simp`、`auto`、`fastforce` 都证出。
 
 ### 13.10 第 5 个发布之后的状态（2026-12-25，本地时间；已被 13.11 取代）
 
